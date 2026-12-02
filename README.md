@@ -28,11 +28,7 @@ uv run examples/transforms.py
 
 ![FOC Waveforms.](docs/transforms.svg)
 
-## Next Steps
-
-Look through the [Function Reference](docs/api.md) which describes the `foc-mlx` python API.
-
-An example of using the API to calculate the Clarke transform:
+Calculate the Clarke transform:
 
 ```python
 from mlx.core import linspace, sin, pi
@@ -44,6 +40,10 @@ i_b = sin(theta - 2 * pi / 3)
 i_alpha, i_beta = clarke(i_a, i_b)
 print(i_alpha)
 ```
+
+## Next Steps
+
+Look through the [Function Reference](docs/api.md) which describes the `foc-mlx` python API.
 
 ## Development
 
