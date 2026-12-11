@@ -6,15 +6,15 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]
-dependencies = ["mlx>=0.32.4"]
+dependencies = ["mlx>=0.32.5"]
 
 [dependency-groups]
 dev = [
-  "altair>=6.3",
-  "polars[numpy]>=2.1",
+  "altair>=6.4",
+  "polars[numpy]>=2.2",
   "pytest>=9.2",
   "ruff>=0.17",
-  "ty>=0.0.100",
+  "ty>=1.4",
 ]
 
 [build-system]
@@ -36,6 +36,3 @@ extend-select = [
 
 [tool.ty]
 environment.python-version = "3.12"
-
-[tool.uv]
-preview-features = true
