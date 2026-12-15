@@ -15,6 +15,7 @@ TWO_PI = 2.0 * mx.pi
 
 def test_clarke() -> None:
     """Test the Clarke transform."""
+    # test valid case
     theta = ZERO  # motor electrical angle, in radian
     i_a = mx.sin(theta)  # phase currents
     i_b = mx.sin(theta - TWO_PI / 3)
@@ -37,6 +38,7 @@ def test_clarke() -> None:
 
 def test_park() -> None:
     """Test the Park transform."""
+    # test valid case
     theta = array(TWO_PI / 8)  # motor electrical angle, in radian
     i_alpha = ZERO  # transformed currents
     i_beta = -ONE
@@ -55,6 +57,7 @@ def test_park() -> None:
 
 def test_inv_clarke() -> None:
     """Test the Inverse Clarke transform."""
+    # test valid case
     v_alpha = -ONE  # transformed voltages
     v_beta = ZERO
     v_a, v_b, v_c = inv_clarke(v_alpha, v_beta)
@@ -69,6 +72,7 @@ def test_inv_clarke() -> None:
 
 def test_inv_park() -> None:
     """Test the Inverse Park transform."""
+    # test valid case
     theta = array(TWO_PI / 8)  # motor electrical angle, in radian
     v_d = ZERO  # DQ voltages
     v_q = ONE
@@ -83,6 +87,7 @@ def test_inv_park() -> None:
 
 def test_fwd_inv() -> None:
     """Test forward-inverse equivalence."""
+    # test valid case
     theta = ZERO  # motor electrical angle, in radian
     i_a = mx.sin(theta)  # phase currents, in Amp
     i_b = mx.sin(theta - TWO_PI / 3)
@@ -102,6 +107,7 @@ def test_fwd_inv() -> None:
 
 def test_duty_cycle() -> None:
     """Test the duty cycle computation."""
+    # test valid case
     v_bus: float = 48  # bus voltage
     v_in = array(-24)  # input voltage
     t_out = duty_cycle(v_in, v_bus)
@@ -127,6 +133,7 @@ def test_duty_cycle() -> None:
 
 def test_svm() -> None:
     """Test the Space Vector Modulation function."""
+    # test valid case
     v_bus: float = 48  # bus voltage, in Volt
     v_pk: float = 16  # peak voltage, in Volt
     theta = array(TWO_PI / 12)  # motor electrical angle, in radian
@@ -141,3 +148,7 @@ def test_svm() -> None:
     # ensure error raised for empty input array
     with pytest.raises(ValueError):
         _ = svm(EMPTY, v_b, v_c, v_bus)
+
+    # ensure error raised when v_bus is zero
+    with pytest.raises(ValueError):
+        _ = svm(v_a, v_b, v_c, 0.0)

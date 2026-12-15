@@ -34,7 +34,7 @@ def clarke(i_a: array, i_b: array) -> tuple[array, array]:
         raise ValueError(msg)
 
     i_alpha = i_a  # alpha frame aligned with a-phase
-    i_beta = (i_a + 2 * i_b) / _SQRT3
+    i_beta = (i_a + 2.0 * i_b) / _SQRT3
     return i_alpha, i_beta
 
 
@@ -56,7 +56,7 @@ def park(i_alpha: array, i_beta: array, theta: array) -> tuple[array, array]:
         AttributeError: invalid input type.
         ValueError: invalid array size.
     """
-    if (i_alpha.size <= 0) or (i_alpha.size != i_beta.size) or (i_beta.size != theta.size):
+    if (theta.size <= 0) or (i_alpha.size != theta.size) or (i_beta.size != theta.size):
         msg = "Invalid array size."
         raise ValueError(msg)
 
@@ -86,8 +86,8 @@ def inv_clarke(v_alpha: array, v_beta: array) -> tuple[array, array, array]:
         raise ValueError(msg)
 
     v_a = v_alpha
-    v_b = (-v_alpha + _SQRT3 * v_beta) / 2
-    v_c = (-v_alpha - _SQRT3 * v_beta) / 2
+    v_b = (-v_alpha + _SQRT3 * v_beta) / 2.0
+    v_c = (-v_alpha - _SQRT3 * v_beta) / 2.0
     return v_a, v_b, v_c
 
 
@@ -107,7 +107,7 @@ def inv_park(v_d: array, v_q: array, theta: array) -> tuple[array, array]:
         AttributeError: invalid input type.
         ValueError: invalid array size.
     """
-    if (v_d.size <= 0) or (v_d.size != v_q.size) or (v_q.size != theta.size):
+    if (theta.size <= 0) or (v_d.size != theta.size) or (v_q.size != theta.size):
         msg = "Invalid array size."
         raise ValueError(msg)
 
@@ -140,11 +140,15 @@ def svm(v_a: array, v_b: array, v_c: array, v_bus: float) -> tuple[array, array,
         msg = "Invalid array size."
         raise ValueError(msg)
 
-    # calculate neutral-point voltages
+    if not (v_bus > 0):
+        msg = "Invalid bus voltage."
+        raise ValueError(msg)
+
+    # Calculate neutral-point voltages.
     v = mx.stack([v_a, v_b, v_c])
     v_np = (mx.max(v, 0) + mx.min(v, 0)) / 2.0
 
-    # shift voltages and convert to duty cycle
+    # Shift voltages and convert to duty cycle.
     t_a = duty_cycle(v_a - v_np, v_bus)
     t_b = duty_cycle(v_b - v_np, v_bus)
     t_c = duty_cycle(v_c - v_np, v_bus)
@@ -180,5 +184,5 @@ def duty_cycle(v: array, v_bus: float) -> array:
         raise ValueError(msg)
 
     # shift input voltage and scale by bus voltage
-    t = (1 + v / v_bus) / 2
+    t = (1.0 + v / v_bus) / 2.0
     return mx.clip(t, 0, 1)  # clip to 0-1
