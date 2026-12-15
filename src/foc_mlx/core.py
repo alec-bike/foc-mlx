@@ -27,10 +27,10 @@ def clarke(i_a: array, i_b: array) -> tuple[array, array]:
 
     Raises:
         AttributeError: invalid input type.
-        ValueError: invalid array size.
+        ValueError: invalid array shape.
     """
-    if (i_a.size <= 0) or (i_a.size != i_b.size):
-        msg = "Invalid array size."
+    if (i_a.size <= 0) or (i_a.shape != i_b.shape):
+        msg = "Invalid array shape."
         raise ValueError(msg)
 
     i_alpha = i_a  # alpha frame aligned with a-phase
@@ -54,10 +54,10 @@ def park(i_alpha: array, i_beta: array, theta: array) -> tuple[array, array]:
 
     Raises:
         AttributeError: invalid input type.
-        ValueError: invalid array size.
+        ValueError: invalid array shape.
     """
-    if (theta.size <= 0) or (i_alpha.size != theta.size) or (i_beta.size != theta.size):
-        msg = "Invalid array size."
+    if (theta.size <= 0) or (i_alpha.shape != theta.shape) or (i_beta.shape != theta.shape):
+        msg = "Invalid array shape."
         raise ValueError(msg)
 
     i_d = i_alpha * mx.cos(theta) + i_beta * mx.sin(theta)
@@ -79,10 +79,10 @@ def inv_clarke(v_alpha: array, v_beta: array) -> tuple[array, array, array]:
 
     Raises:
         AttributeError: invalid input type.
-        ValueError: invalid array size.
+        ValueError: invalid array shape.
     """
-    if (v_alpha.size <= 0) or (v_alpha.size != v_beta.size):
-        msg = "Invalid array size."
+    if (v_alpha.size <= 0) or (v_alpha.shape != v_beta.shape):
+        msg = "Invalid array shape."
         raise ValueError(msg)
 
     v_a = v_alpha
@@ -105,10 +105,10 @@ def inv_park(v_d: array, v_q: array, theta: array) -> tuple[array, array]:
 
     Raises:
         AttributeError: invalid input type.
-        ValueError: invalid array size.
+        ValueError: invalid array shape.
     """
-    if (theta.size <= 0) or (v_d.size != theta.size) or (v_q.size != theta.size):
-        msg = "Invalid array size."
+    if (theta.size <= 0) or (v_d.shape != theta.shape) or (v_q.shape != theta.shape):
+        msg = "Invalid array shape."
         raise ValueError(msg)
 
     v_alpha = v_d * mx.cos(theta) - v_q * mx.sin(theta)
@@ -134,10 +134,10 @@ def svm(v_a: array, v_b: array, v_c: array, v_bus: float) -> tuple[array, array,
 
     Raises:
         AttributeError: invalid input type.
-        ValueError: invalid array size or invalid bus voltage.
+        ValueError: invalid array shape or invalid bus voltage.
     """
-    if (v_a.size <= 0) or (v_a.size != v_b.size) or (v_b.size != v_c.size):
-        msg = "Invalid array size."
+    if (v_a.size <= 0) or (v_a.shape != v_b.shape) or (v_b.shape != v_c.shape):
+        msg = "Invalid array shape."
         raise ValueError(msg)
 
     if not (v_bus > 0):
@@ -173,10 +173,10 @@ def duty_cycle(v: array, v_bus: float) -> array:
 
     Raises:
         AttributeError: invalid input type.
-        ValueError: invalid array size or invalid bus voltage.
+        ValueError: invalid array shape or invalid bus voltage.
     """
     if v.size <= 0:
-        msg = "Invalid array size."
+        msg = "Invalid array shape."
         raise ValueError(msg)
 
     if not (v_bus > 0):

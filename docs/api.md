@@ -50,7 +50,7 @@ Returns:
 Raises:
 
 - `AttributeError` – invalid input type.
-- `ValueError` – invalid array size.
+- `ValueError` – invalid array shape.
 
 ### core.duty_cycle
 
@@ -72,7 +72,7 @@ Returns:
 Raises:
 
 - `AttributeError` – invalid input type.
-- `ValueError` – invalid array size or invalid bus voltage.
+- `ValueError` – invalid array shape or invalid bus voltage.
 
 Notes:
 
@@ -102,7 +102,7 @@ Returns:
 Raises:
 
 - `AttributeError` – invalid input type.
-- `ValueError` – invalid array size.
+- `ValueError` – invalid array shape.
 
 ### core.inv_park
 
@@ -126,7 +126,7 @@ Returns:
 Raises:
 
 - `AttributeError` – invalid input type.
-- `ValueError` – invalid array size.
+- `ValueError` – invalid array shape.
 
 ### core.park
 
@@ -152,7 +152,7 @@ Returns:
 Raises:
 
 - `AttributeError` – invalid input type.
-- `ValueError` – invalid array size.
+- `ValueError` – invalid array shape.
 
 ### core.svm
 
@@ -180,4 +180,4 @@ Returns:
 Raises:
 
 - `AttributeError` – invalid input type.
-- `ValueError` – invalid array size or invalid bus voltage.
+- `ValueError` – invalid array shape or invalid bus voltage.
