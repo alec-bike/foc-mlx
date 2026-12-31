@@ -1,5 +1,6 @@
 .coverage
 .DS_Store
+.lake
 .venv
 .zed
 __pycache__
