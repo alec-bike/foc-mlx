@@ -11,6 +11,7 @@ dependencies = ["mlx>=0.33"]
 [dependency-groups]
 dev = [
   "altair>=6.4",
+  "hypothesis>=6.179",
   "polars[numpy]>=2.2",
   "pytest>=9.2",
   "ruff>=0.17",

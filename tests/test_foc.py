@@ -2,6 +2,8 @@
 
 import mlx.core as mx
 import pytest
+from hypothesis import given
+from hypothesis import strategies as st
 from mlx.core import array
 
 from foc_mlx import clarke, duty_cycle, inv_clarke, inv_park, park, svm
@@ -93,26 +95,6 @@ def test_inv_park() -> None:
         _ = inv_park(EMPTY, v_q, theta)
 
 
-def test_fwd_inv() -> None:
-    """Test forward-inverse equivalence."""
-    # Test valid case.
-    theta = ZERO  # motor electrical angle, in radian
-    i_a = mx.sin(theta)  # phase currents, in Amp
-    i_b = mx.sin(theta - TWO_PI / 3)
-    i_c = -i_a - i_b
-    i_alpha, i_beta = clarke(i_a, i_b)
-    i_ao, i_bo, i_co = inv_clarke(i_alpha, i_beta)
-    i_d, i_q = park(i_alpha, i_beta, theta)
-    i_alphao, i_betao = inv_park(i_d, i_q, theta)
-
-    # Ensure forward-inverse computations yield the same values.
-    assert mx.isclose(i_a, i_ao)
-    assert mx.isclose(i_b, i_bo)
-    assert mx.isclose(i_c, i_co)
-    assert mx.isclose(i_alpha, i_alphao)
-    assert mx.isclose(i_beta, i_betao)
-
-
 def test_duty_cycle() -> None:
     """Test the duty cycle computation."""
     # Test valid case.
@@ -160,3 +142,71 @@ def test_svm() -> None:
     # Ensure error raised when v_bus is zero.
     with pytest.raises(ValueError):
         _ = svm(v_a, v_b, v_c, 0.0)
+
+
+#
+# Test forward-inverse equivalence, using lean proof as reference.
+#
+
+
+def test_fwd_inv() -> None:
+    """Test forward-inverse equivalence for Clarke and Park.
+
+    This approach restricts input phases to sinusoids separated by 120°,
+    and the inputs to the Park transform come from the outputs of the Clarke.
+    """
+    theta = mx.arange(-TWO_PI, TWO_PI, TWO_PI / 1000)  # motor electrical angle, in radian
+    i_a = mx.sin(theta)  # phase currents, in Amp
+    i_b = mx.sin(theta - TWO_PI / 3)
+
+    # Forward -> inverse Clarke.
+    i_alpha, i_beta = clarke(i_a, i_b)
+    i_ao, i_bo, i_co = inv_clarke(i_alpha, i_beta)
+    assert mx.allclose(i_ao, i_a, atol=EPS)
+    assert mx.allclose(i_bo, i_b, atol=EPS)
+    assert mx.allclose(i_co, -i_a - i_b, atol=EPS)
+
+    # Forward -> inverse Park.
+    i_d, i_q = park(i_alpha, i_beta, theta)
+    i_alphao, i_betao = inv_park(i_d, i_q, theta)
+    assert mx.allclose(i_alphao, i_alpha, atol=EPS)
+    assert mx.allclose(i_betao, i_beta, atol=EPS)
+
+
+# Setup `hypothesis` input parameters.
+current = st.floats(-30.0, 30.0, width=32)
+angle = st.floats(-12.0, 12.0, width=32)
+pairs = st.lists(st.tuples(current, current), min_size=1, max_size=64)
+triples = st.lists(st.tuples(current, current, angle), min_size=1, max_size=64)
+EPS = 1e-4
+
+
+@given(pairs)
+def test_clarke_fwd_inv(samples: list[tuple[float, float]]) -> None:
+    """Test forward-inverse Clarke.
+
+    This approach places no restriction on inputs to the Clarke transform.
+    """
+    i_a = mx.array([x for x, _ in samples])
+    i_b = mx.array([y for _, y in samples])
+    i_alpha, i_beta = clarke(i_a, i_b)
+    i_ao, i_bo, i_c = inv_clarke(i_alpha, i_beta)
+    assert mx.allclose(i_alpha, i_a, atol=EPS)  # `alpha` phase aligned with input `a`
+    assert mx.allclose(i_ao, i_a, atol=EPS)
+    assert mx.allclose(i_bo, i_b, atol=EPS)
+    assert mx.allclose(i_c, -i_a - i_b, atol=EPS)
+
+
+@given(triples)
+def test_park_fwd_inv(samples: list[tuple[float, float, float]]) -> None:
+    """Test forward-inverse Park.
+
+    This approach places no restriction on inputs to the Park transform.
+    """
+    i_alpha = mx.array([x for x, _, _ in samples])
+    i_beta = mx.array([y for _, y, _ in samples])
+    theta = mx.array([z for _, _, z in samples])
+    i_d, i_q = park(i_alpha, i_beta, theta)
+    i_alphao, i_betao = inv_park(i_d, i_q, theta)
+    assert mx.allclose(i_alphao, i_alpha, atol=EPS)
+    assert mx.allclose(i_betao, i_beta, atol=EPS)

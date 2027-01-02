@@ -21,9 +21,8 @@ noncomputable def clarke (a b : ℝ) : ℝ × ℝ := (a, (a + 2 * b) / (sqrt 3))
 noncomputable def inv_clarke (α β : ℝ) : ℝ × ℝ × ℝ :=
   (α, (-α + (sqrt 3) * β) / 2, (-α - (sqrt 3) * β) / 2)
 
--- Proof: phases `a` and `α` remain aligned.
-theorem clarke_direct : (clarke a b).fst = a := by rfl
-theorem inv_clarke_direct : (inv_clarke α β).fst = α := by rfl
+-- Proof: `α` phase aligned with input `a`.
+theorem clarke_alpha : (clarke a b).1 = a := by rfl
 
 -- Proof: clarke → inv_clarke produces same outputs as inputs.
 theorem clarke_fwd_inv (a b : ℝ)
