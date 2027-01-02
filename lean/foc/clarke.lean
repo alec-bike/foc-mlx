@@ -28,9 +28,6 @@ theorem inv_clarke_direct : (inv_clarke α β).fst = α := by rfl
 -- Proof: Clarke → Inverse Clarke produces same outputs as inputs.
 theorem clarke_fwd_inv (a b : ℝ)
     : let ⟨α, β⟩ := (clarke a b)
-      let ⟨a1, b1, _c⟩ := (inv_clarke α β)
-      a1 = a ∧ b1 = b := by
-  constructor
-  · rfl
-  · field_simp
-    ring
+      let ⟨a1, b1, c⟩ := (inv_clarke α β)
+      a1 = a ∧ b1 = b ∧ c = -a - b :=
+  ⟨rfl, by field_simp; ring, by field_simp; ring⟩
