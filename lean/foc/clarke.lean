@@ -34,11 +34,3 @@ theorem clarke_fwd_inv (a b : ℝ)
   · rfl
   · field_simp
     ring
-
--- Proof: 3-phase relation `i_a + i_b + i_c = 0`.
-noncomputable def i_a (θ : ℝ) : ℝ := (sin θ)
-noncomputable def i_b (θ : ℝ) : ℝ := (sin (θ - 2 * π / 3))
-noncomputable def i_c (θ : ℝ) : ℝ := -(i_a θ) - (i_b θ)
-theorem phase_relation (θ : ℝ) : (i_a θ) + (i_b θ) + (i_c θ) = 0 := by
-  unfold i_c
-  ring
