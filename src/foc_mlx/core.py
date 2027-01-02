@@ -33,7 +33,7 @@ def clarke(i_a: array, i_b: array) -> tuple[array, array]:
         msg = "Invalid array shape."
         raise ValueError(msg)
 
-    i_alpha = i_a  # alpha frame aligned with a-phase
+    i_alpha = i_a  # alpha aligned with a-phase
     i_beta = (i_a + 2.0 * i_b) / _SQRT3
     return i_alpha, i_beta
 

@@ -1,20 +1,33 @@
 module
 
 import Mathlib
+
+/-!
+# The `park` proof
+
+Lean proofs for the Park and Inverse Park transforms (power variant form).
+
+## Theorems
+
+- `clarke_fwd_inv`: Round-trip Park → Inverse Park produces same outputs as inputs.
+-/
+
 open Real
 
-noncomputable def park (alpha beta theta : ℝ) : ℝ × ℝ :=
-  (alpha * (cos theta) + beta * (sin theta), alpha * -(sin theta) + beta * (cos theta))
+-- Park Transform
+noncomputable def park (α β θ : ℝ) : ℝ × ℝ :=
+  (α * (cos θ) + β * (sin θ), α * -(sin θ) + β * (cos θ))
 
-noncomputable def inv_park (d q theta : ℝ) : ℝ × ℝ :=
-  (d * (cos theta) - q * (sin theta), d * (sin theta) + q * (cos theta))
+-- Inverse Park Transform
+noncomputable def inv_park (d q θ : ℝ) : ℝ × ℝ :=
+  (d * (cos θ) - q * (sin θ), d * (sin θ) + q * (cos θ))
 
--- Ensure that Park → Inverse Park (round-trip) produces same outputs as inputs.
-theorem park_fwd_inv (alpha beta theta : ℝ)
-    : let ⟨d, q⟩ := (park alpha beta theta)
-      let ⟨alphao, betao⟩ := (inv_park d q theta)
-      alphao = alpha ∧ betao = beta := by
+-- Proof: Park → Inverse Park produces same outputs as inputs.
+theorem park_fwd_inv (α β θ : ℝ)
+    : let ⟨d, q⟩ := (park α β θ)
+      let ⟨α1, β1⟩ := (inv_park d q θ)
+      α1 = α ∧ β1 = β := by
   simp only [park, inv_park]
   constructor
-  · linear_combination alpha * sin_sq_add_cos_sq theta
-  · linear_combination beta * sin_sq_add_cos_sq theta
+  · linear_combination α * (sin_sq_add_cos_sq θ)
+  · linear_combination β * (sin_sq_add_cos_sq θ)

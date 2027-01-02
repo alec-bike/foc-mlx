@@ -1,37 +1,44 @@
 module
 
 import Mathlib
+
+/-!
+# The `clarke` proof
+
+Lean proofs for the Clarke and Inverse Clarke transforms (power variant form).
+
+## Theorems
+
+- `clarke_fwd_inv`: Round-trip Clarke → Inverse Clarke produces same outputs as inputs.
+-/
+
 open Real
 
--- Define input sinusoids separated by 120°.
-noncomputable def i_a (theta : ℝ) : ℝ := (sin theta)
-noncomputable def i_b (theta : ℝ) : ℝ := (sin (theta - 2 * π / 3))
-
--- Clarke Transform (power variant form)
+-- Clarke Transform.
 noncomputable def clarke (a b : ℝ) : ℝ × ℝ := (a, (a + 2 * b) / (sqrt 3))
 
--- Inverse Clarke Transform (power variant form)
-noncomputable def inv_clarke (alpha beta : ℝ) : ℝ × ℝ × ℝ :=
-  (alpha, (-alpha + (sqrt 3) * beta) / 2, (-alpha - (sqrt 3) * beta) / 2)
+-- Inverse Clarke Transform.
+noncomputable def inv_clarke (α β : ℝ) : ℝ × ℝ × ℝ :=
+  (α, (-α + (sqrt 3) * β) / 2, (-α - (sqrt 3) * β) / 2)
 
--- Trivial proofs:
--- - Clarke input `a` passes directly to output `alpha`.
--- - Inv Clarke input `alpha` passes directly to output `a`.
-theorem clarke_direct (theta : ℝ) : (clarke (i_a theta) (i_b theta)).fst = (i_a theta) := by rfl
-theorem inv_clarke_direct (alpha beta : ℝ) : (inv_clarke alpha beta).fst = alpha := by rfl
+-- Proof: phases `a` and `α` remain aligned.
+theorem clarke_direct : (clarke a b).fst = a := by rfl
+theorem inv_clarke_direct : (inv_clarke α β).fst = α := by rfl
 
--- Proof: Clarke → Inverse Clarke (round-trip) produces same outputs as inputs.
-theorem clarke_fwd_inv (theta : ℝ)
-    : let ⟨alpha, beta⟩ := (clarke (i_a theta) (i_b theta))
-      let ⟨ao, bo, _c⟩ := (inv_clarke alpha beta)
-      ao = (i_a theta) ∧ bo = (i_b theta) := by
+-- Proof: Clarke → Inverse Clarke produces same outputs as inputs.
+theorem clarke_fwd_inv (a b : ℝ)
+    : let ⟨α, β⟩ := (clarke a b)
+      let ⟨a1, b1, _c⟩ := (inv_clarke α β)
+      a1 = a ∧ b1 = b := by
   constructor
   · rfl
   · field_simp
     ring
 
--- Proof: `i_a + i_b + i_c = 0` (3-phase relation).
-noncomputable def i_c (theta : ℝ) : ℝ := -(i_a theta) - (i_b theta)
-theorem phase_relation (theta : ℝ) : (i_a theta) + (i_b theta) + (i_c theta) = 0 := by
+-- Proof: 3-phase relation `i_a + i_b + i_c = 0`.
+noncomputable def i_a (θ : ℝ) : ℝ := (sin θ)
+noncomputable def i_b (θ : ℝ) : ℝ := (sin (θ - 2 * π / 3))
+noncomputable def i_c (θ : ℝ) : ℝ := -(i_a θ) - (i_b θ)
+theorem phase_relation (θ : ℝ) : (i_a θ) + (i_b θ) + (i_c θ) = 0 := by
   unfold i_c
   ring
